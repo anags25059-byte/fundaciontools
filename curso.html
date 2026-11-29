@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<title>Curso · Academia Virtual · Fundación Tools</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tailwind.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="academia" class="bg-white">
+<div id="site-header"></div>
+
+<section class="band">
+  <div class="mx-auto max-w-6xl px-6 py-5 flex items-center justify-between">
+    <h1 class="font-black text-2xl sm:text-3xl">Academia Virtual</h1>
+    <a href="academia.html" class="text-sm font-bold underline underline-offset-4 hover:text-sand">Volver a cursos</a>
+  </div>
+</section>
+
+<main id="main" class="mx-auto max-w-4xl px-6 py-10"></main>
+
+<div id="site-footer"></div>
+<script src="js/store.js"></script>
+<script src="js/courses.js"></script>
+<script src="js/layout.js"></script>
+<script>
+  const esc = FTCourses.esc;
+  const id = new URLSearchParams(location.search).get('id');
+  const c = FTCourses.byId(id) || FTCourses.byId('introduccion-campo-laboral');
+  const user = FT.current();
+  document.title = c.titulo + ' · Academia Virtual · Fundación Tools';
+  const main = document.getElementById('main');
+
+  const hero = `
+    <div class="relative rounded-2xl overflow-hidden bg-navy">
+      <img src="${c.img}" alt="" class="w-full h-64 sm:h-80 object-cover opacity-55">
+      <div class="absolute inset-0 bg-linear-to-t from-navy/90 via-navy/30 to-transparent"></div>
+      <div class="absolute bottom-0 left-0 p-6 sm:p-8">
+        <p class="text-brand font-extrabold text-sm">${esc(c.cat)}</p>
+        <h2 class="text-white font-black text-3xl sm:text-4xl leading-tight">${esc(c.titulo.toUpperCase())}</h2>
+      </div>
+    </div>`;
+
+  let body;
+  if (c.disponible) {
+    const p = user ? FT.getProgress(user.email, c.id) : null;
+    let actions;
+    if (!user) {
+      actions = `<a href="login.html?next=${encodeURIComponent('actividades.html?curso=' + c.id)}" class="btn btn-primary">Iniciar curso ahora</a>
+                 <p class="text-sm mt-3">¿Aún no tienes cuenta? <a href="registro.html?next=${encodeURIComponent('actividades.html?curso=' + c.id)}" class="font-extrabold text-navy underline">Regístrate gratis</a></p>`;
+    } else if (p.status === 'completed') {
+      actions = `<p class="font-extrabold text-navy mb-3">Completado · último resultado ${p.lastScore}% · mejor resultado ${p.best}%</p>
+                 <div class="flex flex-wrap gap-3"><a href="actividades.html?curso=${c.id}" class="btn btn-primary">Ver resultado</a>
+                 <a href="actividades.html?curso=${c.id}&reiniciar=1" class="btn btn-outline">Repetir curso</a></div>`;
+    } else if (p.status === 'in_progress') {
+      actions = `<a href="actividades.html?curso=${c.id}" class="btn btn-primary">Continuar curso (actividad ${p.current + 1} de 22)</a>`;
+    } else {
+      actions = `<a href="actividades.html?curso=${c.id}" class="btn btn-primary">Iniciar curso ahora</a>`;
+    }
+    body = `
+    <div class="mt-6 bg-sand/50 rounded-2xl p-6 sm:p-8 text-navy">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+        <p class="font-extrabold text-xl">Tipo de curso: <span class="font-semibold">${esc(c.tipo)}</span></p>
+        <div>${actions}</div>
+      </div>
+      <div class="mt-6 space-y-4 leading-relaxed">
+        <p>El curso <strong>Introducción al campo laboral</strong> está dirigido a jóvenes universitarios que desean prepararse para ingresar al mundo del trabajo y desenvolverse con seguridad en sus primeras experiencias profesionales.</p>
+        <p>A través de situaciones cotidianas, conocerás cómo funcionan los entornos laborales, qué esperan las organizaciones de sus colaboradores y cómo desarrollar habilidades para integrarte, comunicarte y trabajar con otras personas. También abordarás temas como la elaboración del currículum, las entrevistas de trabajo, la ética profesional, la puntualidad, la responsabilidad y la resolución de conflictos.</p>
+        <div>
+          <p class="font-extrabold">Al finalizar, el participante podrá:</p>
+          <ul class="list-disc pl-6 mt-1 space-y-1">
+            <li>Identificar las principales características y expectativas del campo laboral.</li>
+            <li>Elaborar un currículum claro y orientado a oportunidades profesionales.</li>
+            <li>Aplicar estrategias para desenvolverse en entrevistas de trabajo.</li>
+            <li>Reconocer reglas de convivencia, comunicación y conducta profesional.</li>
+            <li>Resolver situaciones laborales mediante decisiones responsables y éticas.</li>
+          </ul>
+        </div>
+        <p>El aprendizaje se desarrollará mediante lecciones breves, ejercicios interactivos, conversaciones simuladas y retos prácticos. La repetición de conceptos, la retroalimentación inmediata y un sistema de avances permitirán reforzar conocimientos y aprender al ritmo de cada participante.</p>
+        <p>Este curso refleja el compromiso de Fundación Tools con la accesibilidad, la innovación, el empoderamiento, la colaboración y el crecimiento integral, acercando a los jóvenes herramientas útiles para transformar sus conocimientos en oportunidades profesionales.</p>
+      </div>
+    </div>`;
+  } else {
+    body = `
+    <div class="mt-6 bg-sand/50 rounded-2xl p-6 sm:p-8 text-navy flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+      <div>
+        <p class="font-extrabold text-xl">Tipo de curso: <span class="font-semibold">${esc(c.tipo)}</span></p>
+        <p class="mt-2">Este curso estará disponible muy pronto en la Academia Virtual.</p>
+      </div>
+      <a href="academia.html" class="btn btn-outline">Explorar otros cursos</a>
+    </div>`;
+  }
+  main.innerHTML = hero + body;
+</script>
+</body>
+</html>

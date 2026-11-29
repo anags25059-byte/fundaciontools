@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<title>Academia Virtual · Fundación Tools</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tailwind.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="academia" class="bg-white">
+<div id="site-header"></div>
+
+<section class="band-orange">
+  <div class="mx-auto max-w-6xl px-6 py-7"><h1 class="text-white font-black text-3xl sm:text-4xl">Academia Virtual</h1></div>
+</section>
+
+<main class="mx-auto max-w-6xl px-6 py-10 grid md:grid-cols-[230px_1fr] gap-8">
+  <aside aria-label="Filtros">
+    <form id="filters" class="bg-sand/50 rounded-2xl p-4" onsubmit="return false">
+      <label for="q" class="sr-only">Buscar cursos</label>
+      <input id="q" type="search" class="field !py-2 text-sm" placeholder="Buscar cursos" autocomplete="off">
+      <fieldset class="mt-5">
+        <legend class="font-extrabold text-navy text-sm mb-2">TIPOS</legend>
+        <div class="space-y-2 text-sm text-navy font-semibold">
+          <label class="flex items-center gap-2"><input type="checkbox" value="Autogestivo" class="accent-[#ED8923] w-4 h-4"> Curso Autogestivo</label>
+          <label class="flex items-center gap-2"><input type="checkbox" value="Taller" class="accent-[#ED8923] w-4 h-4"> Taller</label>
+          <label class="flex items-center gap-2"><input type="checkbox" value="Master class" class="accent-[#ED8923] w-4 h-4"> Master class</label>
+        </div>
+      </fieldset>
+    </form>
+  </aside>
+
+  <section aria-live="polite">
+    <div id="grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <p id="empty" class="hidden text-navy font-bold py-10 text-center">No encontramos cursos con esos filtros. Prueba con otra palabra o quita un tipo.</p>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/store.js"></script>
+<script src="js/courses.js"></script>
+<script src="js/layout.js"></script>
+<script>
+  const user = FT.current();
+  const grid = document.getElementById('grid'), empty = document.getElementById('empty'), q = document.getElementById('q');
+  const checks = [...document.querySelectorAll('#filters input[type=checkbox]')];
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  function badge(c) {
+    if (!user || !c.disponible) return c.disponible ? '' : 'Próximamente';
+    const p = FT.getProgress(user.email, c.id);
+    if (p.status === 'completed') return 'Completado · mejor resultado ' + p.best + '%';
+    if (p.status === 'in_progress') return 'En progreso';
+    return '';
+  }
+  function draw() {
+    const text = norm(q.value.trim()), types = checks.filter(c => c.checked).map(c => c.value);
+    const list = FTCourses.list.filter(c =>
+      (!types.length || types.includes(c.tipo)) &&
+      (!text || norm(c.titulo + ' ' + c.cat).includes(text)));
+    grid.innerHTML = list.map(c => FTCourses.cardHTML(c, badge(c))).join('');
+    empty.classList.toggle('hidden', list.length > 0);
+  }
+  q.addEventListener('input', draw);
+  checks.forEach(c => c.addEventListener('change', draw));
+  draw();
+</script>
+</body>
+</html>

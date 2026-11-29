@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Detecta clases en HTML y JS del proyecto */
+@source "../*.html";
+@source "../js/*.js";
+
+@theme {
+  --color-brand: #ED8923;  /* Naranja */
+  --color-navy: #25255F;   /* Azul */
+  --color-sand: #E2D3AD;   /* Beige 1 */
+  --color-ink: #4F4F4F;    /* Gris */
+  --font-sans: 'Raleway', system-ui, sans-serif;
+}

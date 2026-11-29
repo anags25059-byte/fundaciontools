@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<title>Regístrate · Fundación Tools</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tailwind.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="registro" class="bg-white">
+<div id="site-header"></div>
+
+<main class="relative overflow-hidden bg-sand/30">
+  <div class="mx-auto max-w-md px-6 pt-12 pb-44 relative z-10">
+    <div class="bg-white rounded-3xl shadow-xl shadow-navy/10 p-7 sm:p-9">
+      <img src="assets/tolo/tolo_principal.svg" alt="Tolo, la mascota de Fundación Tools" class="w-24 mx-auto" width="96" height="84">
+      <h1 class="mt-3 text-center text-navy font-black text-3xl">Crea tu cuenta</h1>
+      <p class="mt-1 text-center text-sm">Regístrate para tomar los cursos y guardar tu avance.</p>
+
+      <p id="formError" role="alert" class="err hidden mt-4 bg-[#fbe3e0] rounded-lg px-3 py-2"></p>
+
+      <form id="form" class="mt-6 space-y-4" novalidate>
+        <div>
+          <label for="name" class="label">Nombre completo</label>
+          <input id="name" name="name" type="text" class="field" autocomplete="name" required>
+          <p id="nameErr" class="err hidden"></p>
+        </div>
+        <div>
+          <label for="email" class="label">Correo electrónico</label>
+          <input id="email" name="email" type="email" class="field" autocomplete="email" required>
+          <p id="emailErr" class="err hidden"></p>
+        </div>
+        <div>
+          <label for="password" class="label">Contraseña</label>
+          <div class="relative">
+            <input id="password" name="password" type="password" class="field pr-24" autocomplete="new-password" required minlength="8" aria-describedby="passHelp">
+            <button type="button" id="toggle" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-extrabold text-navy underline" aria-controls="password">Mostrar</button>
+          </div>
+          <p id="passHelp" class="text-xs mt-1">Mínimo 8 caracteres, con al menos una letra y un número.</p>
+          <p id="passwordErr" class="err hidden"></p>
+        </div>
+        <div>
+          <label for="confirm" class="label">Confirma tu contraseña</label>
+          <input id="confirm" name="confirm" type="password" class="field" autocomplete="new-password" required>
+          <p id="confirmErr" class="err hidden"></p>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" id="submit">Crear cuenta</button>
+      </form>
+
+      <p class="mt-6 text-center text-sm">¿Ya tienes cuenta? <a id="toLogin" href="login.html" class="font-extrabold text-navy underline">Inicia sesión</a></p>
+    </div>
+  </div>
+  <img src="assets/img/curva02.svg" alt="" class="absolute bottom-0 left-0 w-full h-40 sm:h-52 object-cover object-top pointer-events-none" aria-hidden="true">
+</main>
+
+<div id="site-footer"></div>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const next = FT.safeNext(params.get('next'), 'academia.html');
+  if (FT.current()) location.replace(next);
+  document.getElementById('toLogin').href = 'login.html' + (params.get('next') ? '?next=' + encodeURIComponent(params.get('next')) : '');
+
+  const $ = id => document.getElementById(id);
+  const msg = (field, text) => {
+    const el = $(field + 'Err'), input = $(field);
+    el.textContent = text || ''; el.classList.toggle('hidden', !text);
+    input.setAttribute('aria-invalid', text ? 'true' : 'false');
+  };
+  $('toggle').addEventListener('click', () => {
+    const show = $('password').type === 'password';
+    $('password').type = show ? 'text' : 'password';
+    $('confirm').type = show ? 'text' : 'password';
+    $('toggle').textContent = show ? 'Ocultar' : 'Mostrar';
+  });
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('formError').classList.add('hidden');
+    const name = $('name').value.trim(), email = $('email').value.trim(), password = $('password').value, confirm = $('confirm').value;
+    const errs = {
+      name: name.length < 2 ? 'Escribe tu nombre completo.' : '',
+      email: !email ? 'Escribe tu correo electrónico.' : !FT.EMAIL_RE.test(email) ? 'Revisa el formato del correo, por ejemplo nombre@correo.com.' : '',
+      password: password.length < 8 ? 'Usa al menos 8 caracteres.' : !/[A-Za-z]/.test(password) || !/\d/.test(password) ? 'Incluye al menos una letra y un número.' : '',
+      confirm: confirm !== password ? 'Las contraseñas no coinciden.' : ''
+    };
+    Object.keys(errs).forEach(k => msg(k, errs[k]));
+    const firstBad = Object.keys(errs).find(k => errs[k]);
+    if (firstBad) { $(firstBad).focus(); return; }
+    $('submit').disabled = true;
+    const r = await FT.register({ name, email, password });
+    if (r.ok) { location.href = next; return; }
+    $('submit').disabled = false;
+    if (r.field) { msg(r.field, r.error); $(r.field).focus(); }
+    else { $('formError').textContent = r.error; $('formError').classList.remove('hidden'); }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "fundacion-tools-academia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio web y Academia Virtual de Fundación Tools (HTML + Tailwind CSS + localStorage)",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/input.css -o ./css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./css/tailwind.css --watch",
+    "start": "npx serve ."
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
